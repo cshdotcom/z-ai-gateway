@@ -63,38 +63,35 @@ function SidebarContent({ currentPage, onPageChange, onNavClick }: {
 
       {/* Navigation */}
       <nav className="flex-1 p-3 md:p-4 space-y-1 overflow-y-auto">
-        {(() => {
-          let lastGroup = '';
-          return navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
-            const showGroup = item.group !== lastGroup;
-            lastGroup = item.group || '';
-            return (
-              <React.Fragment key={item.id}>
-                {showGroup && (
-                  <div className="text-xs font-semibold text-slate-600 uppercase tracking-wider px-4 pt-3 pb-1">
-                    {item.group}
-                  </div>
-                )}
-                <button
-                  onClick={() => {
-                    onPageChange(item.id);
-                    onNavClick?.();
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 shrink-0" />
-                  {item.label}
-                </button>
-              </React.Fragment>
-            );
-          });
-        })()}
+        {navItems.map((item, idx) => {
+          const Icon = item.icon;
+          const isActive = currentPage === item.id;
+          const prevGroup = idx > 0 ? navItems[idx - 1].group : '';
+          const showGroup = item.group !== prevGroup;
+          return (
+            <React.Fragment key={item.id}>
+              {showGroup && (
+                <div className="text-xs font-semibold text-slate-600 uppercase tracking-wider px-4 pt-3 pb-1">
+                  {item.group}
+                </div>
+              )}
+              <button
+                onClick={() => {
+                  onPageChange(item.id);
+                  onNavClick?.();
+                }}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all ${
+                  isActive
+                    ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                }`}
+              >
+                <Icon className="w-5 h-5 shrink-0" />
+                {item.label}
+              </button>
+            </React.Fragment>
+          );
+        })}
       </nav>
 
       {/* User info */}

@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const startTime = Date.now();
   const clientIp = extractClientIp(request);
   const { error, apiKey } = await authenticateApiKey(request);
-  if (error || !apiKey) return error;
+  if (error || !apiKey) return error ?? NextResponse.json({ error: { message: '认证失败', type: 'authentication_error' } }, { status: 401 });
 
   try {
     const { searchParams } = new URL(request.url);
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
       clientIp,
     });
 
-    const pageData = (result as Record<string, unknown>)?.data as Record<string, unknown> || result;
+    const pageData = ((result as unknown as Record<string, unknown>)?.data as Record<string, unknown>) || result;
 
     return NextResponse.json({
       _type: 'PageReaderResponse',
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now();
   const clientIp = extractClientIp(request);
   const { error, apiKey } = await authenticateApiKey(request);
-  if (error || !apiKey) return error;
+  if (error || !apiKey) return error ?? NextResponse.json({ error: { message: '认证失败', type: 'authentication_error' } }, { status: 401 });
 
   try {
     const body = await request.json();
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
       clientIp,
     });
 
-    const pageData = (result as Record<string, unknown>)?.data as Record<string, unknown> || result;
+    const pageData = ((result as unknown as Record<string, unknown>)?.data as Record<string, unknown>) || result;
 
     return NextResponse.json({
       _type: 'PageReaderResponse',

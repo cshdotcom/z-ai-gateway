@@ -38,6 +38,7 @@ export default function SdkConfigs() {
     chatId: '',
     platform: 'zai',
     isActive: true,
+    compatibilityMode: false,
   });
 
   useEffect(() => {

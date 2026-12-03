@@ -150,7 +150,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const startTime = Date.now();
   const clientIp = extractClientIp(request);
   const { error: authError, apiKey } = await authenticateApiKey(request);
-  if (authError || !apiKey) return authError;
+  if (authError || !apiKey) return authError ?? NextResponse.json({ error: { message: '认证失败', type: 'authentication_error' } }, { status: 401 });
 
   try {
     const { taskId } = await params;

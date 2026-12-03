@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now();
   const clientIp = extractClientIp(request);
   const { error: authError, apiKey } = await authenticateApiKey(request);
-  if (authError || !apiKey) return authError;
+  if (authError || !apiKey) return authError ?? NextResponse.json({ error: { message: '认证失败', type: 'authentication_error' } }, { status: 401 });
 
   try {
     const body = await request.json();
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     });
 
     // 从返回结果中提取任务 ID
-    const resultData = result as Record<string, unknown>;
+    const resultData = result as unknown as Record<string, unknown>;
     const taskId = String(resultData.id || resultData.task_id || resultData.taskId || '');
 
     if (!taskId) {

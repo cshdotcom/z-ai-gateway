@@ -56,6 +56,11 @@ export async function GET(request: NextRequest) {
     checkRateLimit: false,
   });
 
+  // 认证完全失败（无效密钥且非管理员）时返回 401
+  if (auth.authType === 'none' && auth.error) {
+    return auth.error;
+  }
+
   const isAuthenticated = auth.authType !== 'none';
   const now = Math.floor(Date.now() / 1000);
 

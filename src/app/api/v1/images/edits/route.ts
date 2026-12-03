@@ -6,7 +6,7 @@ export async function POST(request: NextRequest) {
   const startTime = Date.now();
   const clientIp = extractClientIp(request);
   const { error, apiKey } = await authenticateApiKey(request);
-  if (error || !apiKey) return error;
+  if (error || !apiKey) return error ?? NextResponse.json({ error: { message: '认证失败', type: 'authentication_error' } }, { status: 401 });
 
   try {
     const body = await request.json();

@@ -261,7 +261,7 @@ export async function chatCompletions(body: ChatCompletionBody, apiKeyId?: strin
     stream: body.stream,
     temperature: body.temperature,
     max_tokens: body.max_tokens,
-    thinking: body.thinking || { type: 'disabled' },
+    thinking: (body.thinking || { type: 'disabled' }) as { type: 'enabled' | 'disabled' },
   });
 }
 
@@ -478,7 +478,7 @@ export async function imageGenerations(body: {
   n?: number;
 }) {
   const zai = await getZaiInstance();
-  return zai.images.generations.create(body);
+  return zai.images.generations.create(body as Parameters<typeof zai.images.generations.create>[0]);
 }
 
 // 图片编辑
@@ -489,7 +489,7 @@ export async function imageEdit(body: {
   size?: string;
 }) {
   const zai = await getZaiInstance();
-  return zai.images.generations.edit(body);
+  return zai.images.generations.edit(body as Parameters<typeof zai.images.generations.edit>[0]);
 }
 
 // 视频生成
@@ -505,7 +505,7 @@ export async function videoGenerations(body: {
   duration?: number;
 }) {
   const zai = await getZaiInstance();
-  return zai.video.generations.create(body);
+  return zai.video.generations.create(body as Parameters<typeof zai.video.generations.create>[0]);
 }
 
 // 查询异步任务结果
@@ -529,7 +529,10 @@ export async function pageReader(args: { url: string }) {
 // 通用函数调用 - 支持所有 z-ai-web-dev-sdk functions
 export async function functionsInvoke(functionName: string, args: Record<string, unknown>) {
   const zai = await getZaiInstance();
-  return zai.functions.invoke(functionName, args);
+  return zai.functions.invoke(
+    functionName as Parameters<typeof zai.functions.invoke>[0],
+    args as unknown as Parameters<typeof zai.functions.invoke>[1]
+  );
 }
 
 // 获取可用的函数/技能列表

@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, baseUrl, apiKey, token, userId, chatId, platform, isActive } = body;
+    const { name, baseUrl, apiKey, token, userId, chatId, platform, isActive, compatibilityMode } = body;
 
     if (!baseUrl || !apiKey || !token || !userId || !chatId) {
       return NextResponse.json({ error: '缺少必要字段' }, { status: 400 });
@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
         chatId,
         platform: platform || 'zai',
         isActive: isActive !== undefined ? isActive : true,
+        compatibilityMode: compatibilityMode !== undefined ? compatibilityMode : false,
       },
     });
 

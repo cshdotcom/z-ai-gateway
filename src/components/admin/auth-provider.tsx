@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
 interface AdminUser {
   id: string;
@@ -28,24 +28,21 @@ export function useAuth() {
   return useContext(AuthContext);
 }
 
-function getInitialToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem('admin_token');
-}
-
-function getInitialAdmin(): AdminUser | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const saved = localStorage.getItem('admin_user');
-    return saved ? JSON.parse(saved) : null;
-  } catch {
-    return null;
-  }
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(getInitialToken);
-  const [admin, setAdmin] = useState<AdminUser | null>(getInitialAdmin);
+  // 初始为 null 以匹配 SSR；挂载后从 localStorage 恢复，避免水合不匹配
+  const [token, setToken] = useState<string | null>(null);
+  const [admin, setAdmin] = useState<AdminUser | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedToken = localStorage.getItem('admin_token');
+      const savedUser = localStorage.getItem('admin_user');
+      if (savedToken) setToken(savedToken);
+      if (savedUser) setAdmin(JSON.parse(savedUser));
+    } catch {
+      // ignore parse errors
+    }
+  }, []);
 
   const login = useCallback(async (username: string, password: string) => {
     try {

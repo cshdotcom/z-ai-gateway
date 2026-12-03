@@ -489,15 +489,18 @@ export default function UserGroups() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                      <Button
-                        variant="ghost"
-                        size="sm"
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={group.isActive}
                         onClick={() => toggleGroupActive(group)}
-                        className="text-slate-400 hover:text-white h-9 w-9 md:h-8 md:w-8 p-0"
+                        className="flex items-center h-9 w-9 md:h-8 md:w-8 justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                         title={group.isActive ? '停用' : '启用'}
                       >
-                        <Switch checked={group.isActive} className="data-[state=checked]:bg-emerald-600" />
-                      </Button>
+                        <span className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${group.isActive ? 'bg-emerald-600' : 'bg-slate-700'}`}>
+                          <span className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform ${group.isActive ? 'translate-x-4' : 'translate-x-0'}`} />
+                        </span>
+                      </button>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -707,15 +710,18 @@ export default function UserGroups() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1 md:gap-2 shrink-0">
-                          <Button
-                            variant="ghost"
-                            size="sm"
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={policy.isActive}
                             onClick={() => togglePolicyActive(policy)}
-                            className="text-slate-400 hover:text-white h-9 w-9 md:h-8 md:w-8 p-0"
+                            className="flex items-center h-9 w-9 md:h-8 md:w-8 justify-center rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
                             title={policy.isActive ? '停用' : '启用'}
                           >
-                            <Switch checked={policy.isActive} className="data-[state=checked]:bg-emerald-600" />
-                          </Button>
+                            <span className={`inline-flex h-5 w-9 shrink-0 items-center rounded-full border-2 border-transparent transition-colors ${policy.isActive ? 'bg-emerald-600' : 'bg-slate-700'}`}>
+                              <span className={`pointer-events-none block h-4 w-4 rounded-full bg-white shadow-lg ring-0 transition-transform ${policy.isActive ? 'translate-x-4' : 'translate-x-0'}`} />
+                            </span>
+                          </button>
                           <Button
                             variant="ghost"
                             size="sm"

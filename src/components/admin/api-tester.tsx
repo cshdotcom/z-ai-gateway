@@ -95,25 +95,31 @@ function JsonHighlighted({ text }: { text: string }) {
     return <span className="text-slate-300 whitespace-pre-wrap">{text}</span>;
   }
 
+  // Validate it's JSON outside of render path
+  let isValidJson = false;
   try {
-    // Validate it's JSON
     JSON.parse(text);
-
-    // Tokenize and highlight
-    const lines = text.split('\n');
-    return (
-      <span className="whitespace-pre-wrap">
-        {lines.map((line, lineIdx) => (
-          <React.Fragment key={lineIdx}>
-            {lineIdx > 0 && '\n'}
-            <JsonLine line={line} />
-          </React.Fragment>
-        ))}
-      </span>
-    );
+    isValidJson = true;
   } catch {
+    isValidJson = false;
+  }
+
+  if (!isValidJson) {
     return <span className="text-slate-300 whitespace-pre-wrap">{text}</span>;
   }
+
+  // Tokenize and highlight
+  const lines = text.split('\n');
+  return (
+    <span className="whitespace-pre-wrap">
+      {lines.map((line, lineIdx) => (
+        <React.Fragment key={lineIdx}>
+          {lineIdx > 0 && '\n'}
+          <JsonLine line={line} />
+        </React.Fragment>
+      ))}
+    </span>
+  );
 }
 
 function JsonLine({ line }: { line: string }) {

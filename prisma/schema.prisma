@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  role      String   @default("admin") // admin, sub_admin, viewer
+  isActive  Boolean  @default(true)
+  createdBy String?  // creator admin id
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SdkConfig {
+  id               String   @id @default(cuid())
+  name             String   @default("default")
+  baseUrl          String
+  apiKey           String
+  token            String
+  userId           String
+  chatId           String
+  platform         String   @default("zai")
+  isActive         Boolean  @default(true)
+  compatibilityMode Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model UserGroup {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String   @default("")
+  systemPrompt String  @default("")
+  isActive    Boolean  @default(true)
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  apiKeys     ApiKey[]
+  policies    SecurityPolicy[]
+}
+
+model SecurityPolicy {
+  id        String    @id @default(cuid())
+  name      String
+  groupId   String
+  group     UserGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  type      String    @default("system") // system, prepend, append, constraint
+  content   String
+  priority  Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model ApiKey {
+  id                String      @id @default(cuid())
+  key               String      @unique
+  name              String
+  quotaLimit        Int         @default(0)
+  quotaUsed         Int         @default(0)
+  rateLimit         Int         @default(60)
+  isActive          Boolean     @default(true)
+  expiresAt         DateTime?
+  groupId           String?
+  group             UserGroup?  @relation(fields: [groupId], references: [id])
+  compatibilityMode Boolean     @default(false)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  usageLogs         UsageLog[]
+}
+
+model Branding {
+  id        String   @id @default(cuid())
+  siteName  String   @default("Z AI Gateway")
+  logoUrl   String   @default("")
+  primaryColor String @default("emerald")
+  description String @default("OpenAI API 兼容网关")
+  customCss String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model UsageLog {
+  id        String   @id @default(cuid())
+  apiKeyId  String
+  apiKey    ApiKey   @relation(fields: [apiKeyId], references: [id])
+  endpoint  String
+  tokensIn  Int      @default(0)
+  tokensOut Int      @default(0)
+  model     String   @default("")
+  duration  Int      @default(0)
+  status    String   @default("success")
+  error     String?
+  clientIp  String   @default("")
+  taskId    String?  // 异步任务ID（如视频生成任务）
+  metadata  String?  // JSON格式的额外元数据
+  createdAt DateTime @default(now())
+}

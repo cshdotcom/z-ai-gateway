@@ -22,6 +22,7 @@ interface ApiKeyItem {
   quotaLimit: number;
   quotaUsed: number;
   rateLimit: number;
+  tokenLimitDaily?: number;
   isActive: boolean;
   expiresAt: string | null;
   groupId: string | null;
@@ -53,6 +54,7 @@ export default function ApiKeys() {
     name: '',
     quotaLimit: 0,
     rateLimit: 60,
+    tokenLimitDaily: 0,
     isActive: true,
     expiresAt: '',
     groupId: '',
@@ -93,7 +95,7 @@ export default function ApiKeys() {
   const openCreate = () => {
     setEditId(null);
     setNewKey(null);
-    setForm({ name: '', quotaLimit: 0, rateLimit: 60, isActive: true, expiresAt: '', groupId: '', compatibilityMode: false });
+    setForm({ name: '', quotaLimit: 0, rateLimit: 60, isActive: true, expiresAt: '', groupId: '', compatibilityMode: false, tokenLimitDaily: 0 });
     setDialogOpen(true);
   };
 
@@ -108,6 +110,7 @@ export default function ApiKeys() {
       expiresAt: keyItem.expiresAt ? new Date(keyItem.expiresAt).toISOString().slice(0, 10) : '',
       groupId: keyItem.groupId || '',
       compatibilityMode: keyItem.compatibilityMode,
+      tokenLimitDaily: (keyItem as Record<string, unknown>).tokenLimitDaily as number ?? 0,
     });
     setDialogOpen(true);
   };
@@ -470,6 +473,18 @@ export default function ApiKeys() {
                     placeholder="0"
                     className="bg-slate-900/50 border-slate-600 text-white"
                   />
+                  <p className="text-xs text-slate-500">密钥总 token 用量上限（输入+输出）</p>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-slate-300">Token 日限额 (0=无限)</label>
+                  <Input
+                    type="number"
+                    value={form.tokenLimitDaily}
+                    onChange={(e) => setForm({ ...form, tokenLimitDaily: parseInt(e.target.value) || 0 })}
+                    placeholder="0"
+                    className="bg-slate-900/50 border-slate-600 text-white"
+                  />
+                  <p className="text-xs text-slate-500">本密钥每日 token 用量上限（按 UTC 日重置）</p>
                 </div>
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-slate-300">频率限制 (次/分钟)</label>

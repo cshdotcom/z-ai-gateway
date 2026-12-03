@@ -21,8 +21,25 @@ async function getActiveConfig() {
   if (cachedConfig && now - configCacheTime < CONFIG_CACHE_TTL) {
     return cachedConfig;
   }
-  const config = await db.sdkConfig.findFirst({ where: { isActive: true } });
-  if (!config) throw new Error('没有可用的 SDK 配置，请在管理面板中配置 SDK');
+  // 多个 active 时取最新创建的（管理面板创建新配置时会互斥撤销旧的，
+  // 但历史数据可能并存 —— 取最新保证用户刚保存的配置立即生效）
+  const config = await db.sdkConfig.findFirst({
+    where: { isActive: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!config) {
+    // 兜底兼容模式：未配置任何 SDK 时直接使用部署环境内置的 Z.AI SDK 配置
+    // （ZAI 平台等环境会自动注入 .z-ai-config），让网关开箱即用。
+    return {
+      id: 'compat',
+      baseUrl: '',
+      apiKey: '',
+      token: '',
+      userId: '',
+      chatId: '',
+      compatibilityMode: true,
+    };
+  }
   cachedConfig = {
     id: config.id,
     baseUrl: config.baseUrl,
@@ -45,13 +62,51 @@ export function clearConfigCache() {
 let cachedZai: ZAI | null = null;
 let zaiConfigHash = '';
 
-// 写入 .z-ai-config 文件并返回 ZAI 实例（带缓存）
+// 网关自写配置文件的标记字段：用于兼容模式下识别并清除自己写过的脏配置，
+// 避免覆盖部署环境注入的 .z-ai-config（SDK 按 cwd → home → /etc 优先级读取）
+const MANAGED_BY = 'z-ai-gateway';
+
+// 获取 ZAI 实例（带缓存）
+// - compatibilityMode=true（或未填 baseUrl/apiKey）→ 兼容模式：
+//   不写任何配置文件，直接使用部署环境内置的 Z.AI SDK 配置
+// - 否则 → 把 SdkConfig 写入 .z-ai-config 供 SDK 读取
 async function getZaiInstance() {
   const config = await getActiveConfig();
-  const configHash = `${config.baseUrl}:${config.apiKey}:${config.token}:${config.userId}:${config.chatId}`;
+  const useCompat =
+    config.compatibilityMode || (!config.baseUrl && !config.apiKey);
+  const configHash = useCompat
+    ? 'compat'
+    : `${config.baseUrl}:${config.apiKey}:${config.token}:${config.userId}:${config.chatId}`;
 
   // 如果配置没变，复用 ZAI 实例
   if (cachedZai && zaiConfigHash === configHash) {
+    return cachedZai;
+  }
+
+  const configPath = path.join(process.cwd(), '.z-ai-config');
+
+  if (useCompat) {
+    // 兼容模式：清除网关此前写过的脏配置（带 managedBy 标记的才删，
+    // 不动部署环境自己的配置文件），让 SDK 按 cwd → home → /etc 找到环境配置
+    try {
+      const raw = await fs.readFile(configPath, 'utf-8');
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      if (parsed && parsed.managedBy === MANAGED_BY) {
+        await fs.rm(configPath, { force: true });
+      }
+    } catch {
+      /* 文件不存在或不可读 —— 无需处理 */
+    }
+    try {
+      cachedZai = await ZAI.create();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(
+        `兼容模式启动失败：部署环境中未找到可用的 .z-ai-config（SDK 按 项目目录 → 用户目录 → /etc 顺序查找）。` +
+          `请在 ZAI 平台环境内部署（自动注入），或在管理面板的 SDK 配置中关闭兼容模式并手动填写 baseUrl/apiKey。原始错误：${msg}`
+      );
+    }
+    zaiConfigHash = configHash;
     return cachedZai;
   }
 
@@ -61,13 +116,12 @@ async function getZaiInstance() {
     token: config.token,
     userId: config.userId,
     chatId: config.chatId,
+    managedBy: MANAGED_BY,
   };
-  const configPath = path.join(process.cwd(), '.z-ai-config');
   await fs.writeFile(configPath, JSON.stringify(configData, null, 2), 'utf-8');
-  const zai = await ZAI.create();
-  cachedZai = zai;
+  cachedZai = await ZAI.create();
   zaiConfigHash = configHash;
-  return zai;
+  return cachedZai;
 }
 
 // API 密钥信息（包含分组信息）

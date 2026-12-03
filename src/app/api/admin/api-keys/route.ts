@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, quotaLimit, rateLimit, expiresAt, groupId, compatibilityMode } = body;
+    const { name, quotaLimit, rateLimit, expiresAt, groupId, compatibilityMode, tokenLimitDaily } = body;
 
     if (!name) {
       return NextResponse.json({ error: '密钥名称不能为空' }, { status: 400 });
@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
         key,
         name,
         quotaLimit: quotaLimit || 0,
+        tokenLimitDaily: Math.max(0, Number(tokenLimitDaily) || 0),
         rateLimit: rateLimit || 60,
         expiresAt: expiresAt ? new Date(expiresAt) : null,
         groupId: groupId || null,

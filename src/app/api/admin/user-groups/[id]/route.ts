@@ -18,7 +18,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const { id } = await params;
     const body = await request.json();
-    const { name, description, systemPrompt, isActive, priority } = body;
+    const { name, description, systemPrompt, isActive, priority, tokenLimitDaily, tokenLimitTotal } = body;
 
     const group = await db.userGroup.update({
       where: { id },
@@ -28,6 +28,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         ...(systemPrompt !== undefined ? { systemPrompt } : {}),
         ...(isActive !== undefined ? { isActive } : {}),
         ...(priority !== undefined ? { priority } : {}),
+        ...(tokenLimitDaily !== undefined ? { tokenLimitDaily: Math.max(0, Number(tokenLimitDaily) || 0) } : {}),
+        ...(tokenLimitTotal !== undefined ? { tokenLimitTotal: Math.max(0, Number(tokenLimitTotal) || 0) } : {}),
       },
     });
 

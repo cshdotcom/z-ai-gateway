@@ -23,12 +23,15 @@ async function main() {
     await prisma.sdkConfig.create({
       data: {
         name: 'default',
-        baseUrl: 'https://ww1.910500.xyz/v1',
-        apiKey: 'YOUR_SDK_JWT_TOKEN_HERE',
-        token: 'YOUR_SDK_JWT_TOKEN_HERE',
-        userId: 'YOUR_USER_ID_HERE',
-        chatId: 'YOUR_CHAT_ID_HERE',
+        // 兼容模式：不预置任何占位 URL/密钥，直接使用部署环境内置的 Z.AI SDK 配置。
+        // （旧版种子预置的死域名 + YOUR_XXX_HERE 占位会让首次请求打到错误上游，出现 405/530）
+        baseUrl: '',
+        apiKey: '',
+        token: '',
+        userId: '',
+        chatId: '',
         platform: 'zai',
+        compatibilityMode: true,
         isActive: true,
       },
     });

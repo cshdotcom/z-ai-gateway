@@ -29,6 +29,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       data: {
         ...(body.name !== undefined && { name: body.name }),
         ...(body.quotaLimit !== undefined && { quotaLimit: body.quotaLimit }),
+        ...(body.tokenLimitDaily !== undefined && { tokenLimitDaily: Math.max(0, Number(body.tokenLimitDaily) || 0) }),
         ...(body.quotaUsed !== undefined && { quotaUsed: body.quotaUsed }),
         ...(body.rateLimit !== undefined && { rateLimit: body.rateLimit }),
         ...(body.isActive !== undefined && { isActive: body.isActive }),

@@ -94,8 +94,9 @@ export default function SdkConfigs() {
           return;
         }
       } else {
-        if (!form.baseUrl || !form.apiKey || !form.token || !form.userId || !form.chatId) {
-          alert('请填写所有必填字段');
+        // 兼容模式无需填写连接字段；手动模式才校验必填
+        if (!form.compatibilityMode && (!form.baseUrl || !form.apiKey || !form.token || !form.userId || !form.chatId)) {
+          alert('手动模式需要填写 Base URL / API Key / Token / User ID / Chat ID（或开启兼容模式）');
           return;
         }
         const res = await request('/api/admin/sdk-configs', {
@@ -254,7 +255,7 @@ export default function SdkConfigs() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Base URL *</label>
+              <label className="text-sm font-medium text-slate-300">Base URL{form.compatibilityMode ? "" : " *"}</label>
               <Input
                 value={form.baseUrl}
                 onChange={(e) => setForm({ ...form, baseUrl: e.target.value })}
@@ -263,7 +264,7 @@ export default function SdkConfigs() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">API Key *</label>
+              <label className="text-sm font-medium text-slate-300">API Key{form.compatibilityMode ? "" : " *"}</label>
               <Input
                 value={form.apiKey}
                 onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
@@ -273,7 +274,7 @@ export default function SdkConfigs() {
               {editId && <p className="text-xs text-slate-500">留空则不修改</p>}
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Token *</label>
+              <label className="text-sm font-medium text-slate-300">Token{form.compatibilityMode ? "" : " *"}</label>
               <Input
                 value={form.token}
                 onChange={(e) => setForm({ ...form, token: e.target.value })}
@@ -283,7 +284,7 @@ export default function SdkConfigs() {
               {editId && <p className="text-xs text-slate-500">留空则不修改</p>}
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">User ID *</label>
+              <label className="text-sm font-medium text-slate-300">User ID{form.compatibilityMode ? "" : " *"}</label>
               <Input
                 value={form.userId}
                 onChange={(e) => setForm({ ...form, userId: e.target.value })}
@@ -292,7 +293,7 @@ export default function SdkConfigs() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Chat ID *</label>
+              <label className="text-sm font-medium text-slate-300">Chat ID{form.compatibilityMode ? "" : " *"}</label>
               <Input
                 value={form.chatId}
                 onChange={(e) => setForm({ ...form, chatId: e.target.value })}
@@ -313,11 +314,11 @@ export default function SdkConfigs() {
               <Switch checked={form.isActive} onCheckedChange={(v) => setForm({ ...form, isActive: v })} />
               <label className="text-sm text-slate-300">设为活跃配置</label>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
               <Switch checked={form.compatibilityMode} onCheckedChange={(v) => setForm({ ...form, compatibilityMode: v })} />
               <div>
-                <label className="text-sm text-slate-300">兼容模式</label>
-                <p className="text-xs text-slate-500">开启后，API 调用将直接使用系统 SDK 配置，无需额外配置</p>
+                <label className="text-sm text-slate-300">兼容模式（推荐）</label>
+                <p className="text-xs text-slate-500">开启后直接使用部署环境内置的 Z.AI SDK 配置连接，无需填写 Base URL / API Key 等任何内容</p>
               </div>
             </div>
           </div>

@@ -47,6 +47,8 @@ interface UserGroup {
   systemPrompt: string;
   isActive: boolean;
   priority: number;
+  tokenLimitDaily: number;
+  tokenLimitTotal: number;
   createdAt: string;
   updatedAt: string;
   _count: {
@@ -112,6 +114,8 @@ export default function UserGroups() {
     systemPrompt: '',
     isActive: true,
     priority: 0,
+    tokenLimitDaily: 0,
+    tokenLimitTotal: 0,
   });
   const [deleteGroupDialogOpen, setDeleteGroupDialogOpen] = useState(false);
   const [deleteGroupId, setDeleteGroupId] = useState<string | null>(null);
@@ -185,7 +189,7 @@ export default function UserGroups() {
   // ── Group CRUD ──
   const openCreateGroup = () => {
     setGroupEditId(null);
-    setGroupForm({ name: '', description: '', systemPrompt: '', isActive: true, priority: 0 });
+    setGroupForm({ name: '', description: '', systemPrompt: '', isActive: true, priority: 0, tokenLimitDaily: 0, tokenLimitTotal: 0 });
     setGroupDialogOpen(true);
   };
 
@@ -197,6 +201,8 @@ export default function UserGroups() {
       systemPrompt: group.systemPrompt,
       isActive: group.isActive,
       priority: group.priority,
+      tokenLimitDaily: group.tokenLimitDaily ?? 0,
+      tokenLimitTotal: group.tokenLimitTotal ?? 0,
     });
     setGroupDialogOpen(true);
   };
@@ -828,6 +834,28 @@ export default function UserGroups() {
                 placeholder="0"
                 className="bg-slate-900/50 border-slate-600 text-white w-32"
               />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-slate-300">Token 日限额</Label>
+              <Input
+                type="number"
+                value={groupForm.tokenLimitDaily}
+                onChange={(e) => setGroupForm({ ...groupForm, tokenLimitDaily: parseInt(e.target.value) || 0 })}
+                placeholder="0"
+                className="bg-slate-900/50 border-slate-600 text-white w-48"
+              />
+              <p className="text-xs text-slate-500">组内全部密钥的每日 token 用量上限（输入+输出，按 UTC 日重置），0 = 不限</p>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-slate-300">Token 总量限额</Label>
+              <Input
+                type="number"
+                value={groupForm.tokenLimitTotal}
+                onChange={(e) => setGroupForm({ ...groupForm, tokenLimitTotal: parseInt(e.target.value) || 0 })}
+                placeholder="0"
+                className="bg-slate-900/50 border-slate-600 text-white w-48"
+              />
+              <p className="text-xs text-slate-500">组内全部密钥的历史 token 用量上限，0 = 不限</p>
               <p className="text-xs text-slate-500">数值越大优先级越高，默认为 0</p>
             </div>
             <div className="flex items-center gap-3">

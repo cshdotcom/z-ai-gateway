@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { name, description, systemPrompt, isActive, priority } = body;
+    const { name, description, systemPrompt, isActive, priority, tokenLimitDaily, tokenLimitTotal } = body;
 
     if (!name) {
       return NextResponse.json({ error: '用户组名称不能为空' }, { status: 400 });
@@ -60,6 +60,8 @@ export async function POST(request: NextRequest) {
         systemPrompt: systemPrompt || '',
         isActive: isActive !== false,
         priority: priority || 0,
+        tokenLimitDaily: Math.max(0, Number(tokenLimitDaily) || 0),
+        tokenLimitTotal: Math.max(0, Number(tokenLimitTotal) || 0),
       },
     });
 

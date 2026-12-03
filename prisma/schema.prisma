@@ -40,6 +40,10 @@ model UserGroup {
   systemPrompt String  @default("")
   isActive    Boolean  @default(true)
   priority    Int      @default(0)
+  // token 限额（0 = 不限）。日限额按 UTC 自然日统计组内全部密钥的 tokensIn+tokensOut；
+  // 总量为组内全部密钥历史用量合计。
+  tokenLimitDaily Int  @default(0)
+  tokenLimitTotal Int  @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   apiKeys     ApiKey[]
@@ -66,6 +70,8 @@ model ApiKey {
   quotaLimit        Int         @default(0)
   quotaUsed         Int         @default(0)
   rateLimit         Int         @default(60)
+  // 单密钥 token 日限额（0 = 不限），按 UTC 自然日统计本密钥 tokensIn+tokensOut
+  tokenLimitDaily   Int         @default(0)
   isActive          Boolean     @default(true)
   expiresAt         DateTime?
   groupId           String?
